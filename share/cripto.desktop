@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Cripto
+Comment=Live cryptocurrency prices in Brazilian Real
+Exec=cripto %f
+Icon=cripto
+Terminal=false
+Categories=Utility;
+StartupWMClass=cripto
