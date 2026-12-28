@@ -317,13 +317,13 @@ ApplicationWindow {
             anchors.margins: 16
             spacing: 0
             Label { text: title; Layout.preferredHeight: 32; color: theme.accent; font.family: "monospace"; font.bold: true }
-            RowLayout {
+            Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 30
-                Label { text: "#"; Layout.preferredWidth: 30; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { text: qsTr("ASSET"); Layout.fillWidth: true; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { text: qsTr("VALUE (BRL)"); Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { text: qsTr("24H"); Layout.preferredWidth: 88; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { anchors.left: parent.left; width: 30; text: "#"; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { anchors.left: parent.left; anchors.leftMargin: 30; anchors.right: valueHeader.left; text: qsTr("ASSET"); color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: valueHeader; anchors.right: changeHeader.left; width: 150; text: qsTr("VALUE (BRL)"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: changeHeader; anchors.right: parent.right; width: 88; text: qsTr("24H"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
             }
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
             ListView {
@@ -340,27 +340,33 @@ ApplicationWindow {
                     height: 48
                     radius: Math.min(4, theme.radius)
                     color: index === selectedIndex ? theme.colors.selection || theme.accent : "transparent"
-                    RowLayout {
+                    Item {
                         anchors.fill: parent
                         anchors.leftMargin: 8
                         anchors.rightMargin: 8
-                        Label { text: String(index + 1).padStart(2, "0"); Layout.preferredWidth: 30; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                        Label { anchors.left: parent.left; width: 30; text: String(index + 1).padStart(2, "0"); color: theme.colors.muted || theme.foreground; font.family: "monospace" }
                         ColumnLayout {
-                            Layout.fillWidth: true
+                            anchors.left: parent.left
+                            anchors.leftMargin: 30
+                            anchors.right: valueColumn.left
                             spacing: 0
                             Label { text: modelData.symbol; color: index === selectedIndex ? theme.accent : theme.foreground; font.family: "monospace"; font.bold: true }
                             Label { text: modelData.name; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
                         }
                         Label {
+                            id: valueColumn
+                            anchors.right: changeColumn.left
+                            width: 150
                             text: pricePrefix + modelData[priceKey].toLocaleString(Qt.locale(), "f", priceDecimals)
-                            Layout.preferredWidth: 150
                             horizontalAlignment: Text.AlignRight
                             color: theme.foreground
                             font.family: "monospace"
                         }
                         Label {
+                            id: changeColumn
+                            anchors.right: parent.right
+                            width: 88
                             text: (modelData.change >= 0 ? "+" : "") + modelData.change.toLocaleString(Qt.locale(), "f", 2) + "%"
-                            Layout.preferredWidth: 88
                             horizontalAlignment: Text.AlignRight
                             color: modelData.change >= 0 ? "#65d48a" : "#ff6b7a"
                             font.family: "monospace"
