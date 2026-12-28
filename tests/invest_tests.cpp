@@ -163,7 +163,7 @@ QMap<QString, bool> translatables(const QString &folder, QStringList *problems) 
 
 } // namespace
 
-class CriptoTests : public QObject {
+class InvestTests : public QObject {
     Q_OBJECT
 
 private slots:
@@ -402,5 +402,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(CriptoTests)
-#include "cripto_tests.moc"
+QTEST_MAIN(InvestTests)
+#include "invest_tests.moc"

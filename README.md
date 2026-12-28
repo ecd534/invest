@@ -1,8 +1,8 @@
-# Cripto
+# Invest
 
-![Cripto market monitor](screenshot.png)
+![Invest market monitor](screenshot.png)
 
-Terminal-style Omarchy desktop app for monitoring live market data in Brazilian
+Terminal-style Omarchy desktop app named Invest for monitoring live market data in Brazilian
 Real (BRL). It includes cryptocurrency prices from CoinGecko, major exchange
 rates from AwesomeAPI, and the daily gold quote (`XAU/BRL`).
 

@@ -1,4 +1,4 @@
-// cripto — one line on what it does.
+// invest — live market monitor.
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -16,14 +16,14 @@
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-    app.setApplicationName("cripto");
+    app.setApplicationName("invest");
     app.setApplicationVersion("0.1.0");
 
-    // Matches the window to cripto.desktop, so the compositor (Wayland app_id)
+    // Matches the window to invest.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
     // a run from build/, and needs qt6-svg's icon engine.
-    app.setDesktopFileName("cripto");
-    app.setWindowIcon(QIcon::fromTheme("cripto", QIcon(":/cripto.svg")));
+    app.setDesktopFileName("invest");
+    app.setWindowIcon(QIcon::fromTheme("invest", QIcon(":/invest.svg")));
 
     QQuickStyle::setStyle("Material");
 

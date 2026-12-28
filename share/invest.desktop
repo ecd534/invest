@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Invest
+Comment=Live market prices in Brazilian Real
+Exec=invest %f
+Icon=invest
+Terminal=false
+Categories=Utility;
+StartupWMClass=invest

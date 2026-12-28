@@ -55,7 +55,7 @@ void Backend::refresh() {
     cryptoUrl.setQuery(query);
 
     QNetworkRequest request(cryptoUrl);
-    request.setHeader(QNetworkRequest::UserAgentHeader, "cripto/0.1");
+    request.setHeader(QNetworkRequest::UserAgentHeader, "invest/0.1");
     auto *reply = m_network.get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply] {
         const auto guard = qScopeGuard([reply] { reply->deleteLater(); });

@@ -10,7 +10,7 @@ ApplicationWindow {
     minimumWidth: 800
     minimumHeight: 540
     visible: true
-    title: qsTr("Cripto")
+    title: qsTr("Invest")
     color: theme.background
 
     Material.theme: theme.light ? Material.Light : Material.Dark
@@ -65,7 +65,7 @@ ApplicationWindow {
                     spacing: 14
 
                     Label {
-                        text: "◆ " + qsTr("CRIPTO")
+                        text: "◆ " + qsTr("INVEST")
                         color: theme.accent
                         font.family: "monospace"
                         font.bold: true
