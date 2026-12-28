@@ -1,27 +1,3 @@
 {
-  "Cripto": "Cripto",
-  "CRIPTO": "CRIPTO",
-  "LIVE MARKET": "LIVE-MARKED",
-  "UPDATING...": "OPDATERER...",
-  "CURRENCY: %1": "VALUTA: %1",
-  "REFRESH": "OPDATER",
-  "...": "...",
-  "ASSET": "AKTIV",
-  "PRICE (BRL)": "PRIS (BRL)",
-  "Waiting for market data...": "Venter på markedsdata...",
-  "SELECTED ASSET": "VALGT AKTIV",
-  "No data": "Ingen data",
-  "CURRENT PRICE": "AKTUEL PRIS",
-  "24H CHANGE": "ÆNDRING 24T",
-  "Data from CoinGecko": "Data fra CoinGecko",
-  "Updated %1": "Opdateret %1",
-  "Not updated yet": "Ikke opdateret endnu",
-  "R refresh   1–8 select asset   ? shortcuts   Q quit": "R opdater   1–8 vælg aktiv   ? genveje   Q afslut",
-  "SHORTCUTS": "GENVEJE",
-  "R   Refresh prices": "R   Opdater priser",
-  "1–8 Select an asset": "1–8 Vælg et aktiv",
-  "?   Show or hide shortcuts": "?   Vis eller skjul genveje",
-  "Q   Quit": "Q   Afslut",
-  "The price service returned invalid data.": "Pristjenesten returnerede ugyldige data.",
-  "No prices were returned.": "Ingen priser blev returneret."
+  "Cripto": "Cripto"
 }

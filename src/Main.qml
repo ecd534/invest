@@ -5,10 +5,10 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: win
-    width: 1040
-    height: 680
-    minimumWidth: 760
-    minimumHeight: 500
+    width: 1080
+    height: 720
+    minimumWidth: 800
+    minimumHeight: 540
     visible: true
     title: qsTr("Cripto")
     color: theme.background
@@ -18,9 +18,14 @@ ApplicationWindow {
     Material.background: theme.background
     Material.foreground: theme.foreground
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
-    property int selectedIndex: 0
+    property int currentTab: 0
+    property int selectedCoin: 0
+    property int selectedRate: 0
 
     Shortcut { sequence: "R"; onActivated: backend.refresh() }
+    Shortcut { sequence: "C"; onActivated: win.currentTab = 0 }
+    Shortcut { sequence: "D"; onActivated: win.currentTab = 1 }
+    Shortcut { sequence: "O"; onActivated: win.currentTab = 2 }
     Shortcut { sequence: "Q"; onActivated: Qt.quit() }
     Shortcut { sequence: "?"; onActivated: help.opened ? help.close() : help.open() }
     Repeater {
@@ -29,7 +34,12 @@ ApplicationWindow {
             required property int index
             Shortcut {
                 sequence: String(index + 1)
-                onActivated: if (index < backend.coins.length) win.selectedIndex = index
+                onActivated: {
+                    if (win.currentTab === 0 && index < backend.coins.length)
+                        win.selectedCoin = index
+                    else if (win.currentTab === 1 && index < backend.rates.length)
+                        win.selectedRate = index
+                }
             }
         }
     }
@@ -45,14 +55,14 @@ ApplicationWindow {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 58
+                Layout.preferredHeight: 74
                 color: theme.colors.lighter_background || theme.background
 
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 20
                     anchors.rightMargin: 20
-                    spacing: 16
+                    spacing: 14
 
                     Label {
                         text: "◆ " + qsTr("CRIPTO")
@@ -62,14 +72,41 @@ ApplicationWindow {
                         font.pixelSize: 19
                     }
                     Label {
-                        text: qsTr("LIVE MARKET")
+                        text: qsTr("MARKET MONITOR")
                         color: theme.colors.muted || theme.foreground
                         font.family: "monospace"
-                        font.pixelSize: 12
+                        font.pixelSize: 11
                     }
                     Item { Layout.fillWidth: true }
+                    RowLayout {
+                        spacing: 4
+                        Repeater {
+                            model: [
+                                { key: "C", label: qsTr("CRYPTO") },
+                                { key: "D", label: qsTr("EXCHANGE") },
+                                { key: "O", label: qsTr("GOLD") }
+                            ]
+                            delegate: Button {
+                                id: tabButton
+                                required property int index
+                                required property var modelData
+                                text: modelData.label
+                                highlighted: win.currentTab === index
+                                onClicked: win.currentTab = index
+                                Material.roundedScale: theme.radius
+                                contentItem: Label {
+                                    text: tabButton.text
+                                    color: tabButton.highlighted ? theme.accentForeground : theme.foreground
+                                    font.family: "monospace"
+                                    font.pixelSize: 10
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                            }
+                        }
+                    }
                     Label {
-                        text: backend.loading ? qsTr("UPDATING...") : qsTr("CURRENCY: %1").arg(backend.currency)
+                        text: backend.loading ? qsTr("UPDATING...") : qsTr("BRL")
                         color: backend.loading ? theme.accent : theme.colors.muted || theme.foreground
                         font.family: "monospace"
                         font.pixelSize: 12
@@ -92,150 +129,128 @@ ApplicationWindow {
                 }
             }
 
-            Rectangle {
+            StackLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: theme.background
+                currentIndex: win.currentTab
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 20
-                    spacing: 18
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Layout.minimumWidth: 480
-                        color: theme.colors.lighter_background || theme.background
-                        radius: Math.min(6, theme.radius)
-                        border.color: theme.colors.selection || theme.foreground
-                        border.width: 1
-
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 16
-                            spacing: 0
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 34
-                                Label { text: "#"; Layout.preferredWidth: 26; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                                Label { text: qsTr("ASSET"); Layout.fillWidth: true; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                                Label { text: qsTr("PRICE (BRL)"); Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                                Label { text: "24H"; Layout.preferredWidth: 86; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                            }
-                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
-
-                            ListView {
-                                id: coinList
-                                objectName: "coinList"
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                                clip: true
-                                model: backend.coins
-                                currentIndex: win.selectedIndex
-                                spacing: 3
-                                delegate: Rectangle {
-                                    required property int index
-                                    required property var modelData
-                                    width: coinList.width
-                                    height: 48
-                                    radius: Math.min(4, theme.radius)
-                                    color: index === win.selectedIndex ? theme.colors.selection || theme.accent : "transparent"
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 8
-                                        anchors.rightMargin: 8
-                                        Label { text: String(index + 1).padStart(2, "0"); Layout.preferredWidth: 26; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 0
-                                            Label { text: modelData.symbol; color: index === win.selectedIndex ? theme.accent : theme.foreground; font.family: "monospace"; font.bold: true }
-                                            Label { text: modelData.name; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
-                                        }
-                                        Label {
-                                            text: modelData.price.toLocaleString(Qt.locale(), "f", modelData.price < 1 ? 4 : 2)
-                                            Layout.preferredWidth: 150
-                                            horizontalAlignment: Text.AlignRight
-                                            color: theme.foreground
-                                            font.family: "monospace"
-                                        }
-                                        Label {
-                                            text: (modelData.change >= 0 ? "+" : "") + modelData.change.toLocaleString(Qt.locale(), "f", 2) + "%"
-                                            Layout.preferredWidth: 86
-                                            horizontalAlignment: Text.AlignRight
-                                            color: modelData.change >= 0 ? "#65d48a" : "#ff6b7a"
-                                            font.family: "monospace"
-                                        }
-                                    }
-                                    MouseArea { anchors.fill: parent; onClicked: win.selectedIndex = index }
-                                }
-                            }
-                            Label {
-                                visible: backend.coins.length === 0 && !backend.loading
-                                Layout.alignment: Qt.AlignHCenter
-                                text: backend.error.length > 0 ? backend.error : qsTr("Waiting for market data...")
-                                color: "#ff6b7a"
-                                font.family: "monospace"
-                            }
+                Item {
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 20
+                        spacing: 18
+                        MarketList {
+                            objectName: "coinList"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            title: qsTr("CRYPTOCURRENCIES")
+                            listModel: backend.coins
+                            selectedIndex: win.selectedCoin
+                            onSelectedIndexChanged: win.selectedCoin = selectedIndex
+                        }
+                        DetailCard {
+                            Layout.preferredWidth: 290
+                            Layout.fillHeight: true
+                            title: qsTr("SELECTED CRYPTO")
+                            symbol: backend.coins.length > win.selectedCoin ? backend.coins[win.selectedCoin].symbol : "--"
+                            name: backend.coins.length > win.selectedCoin ? backend.coins[win.selectedCoin].name : qsTr("No data")
+                            valueLabel: qsTr("CURRENT PRICE")
+                            value: backend.coins.length > win.selectedCoin ? "R$ " + backend.coins[win.selectedCoin].price.toLocaleString(Qt.locale(), "f", 2) : "--"
+                            change: backend.coins.length > win.selectedCoin ? backend.coins[win.selectedCoin].change : 0
+                            sourceText: qsTr("Data from CoinGecko")
+                            showError: true
                         }
                     }
+                }
 
-                    Rectangle {
-                        Layout.preferredWidth: 280
-                        Layout.fillHeight: true
-                        color: theme.colors.lighter_background || theme.background
-                        radius: Math.min(6, theme.radius)
-                        border.color: theme.colors.selection || theme.foreground
-                        border.width: 1
+                Item {
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 20
+                        spacing: 18
+                        MarketList {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            title: qsTr("MAIN CURRENCIES")
+                            listModel: backend.rates
+                            selectedIndex: win.selectedRate
+                            onSelectedIndexChanged: win.selectedRate = selectedIndex
+                            priceKey: "bid"
+                            priceDecimals: 4
+                            pricePrefix: "R$ "
+                        }
+                        DetailCard {
+                            Layout.preferredWidth: 290
+                            Layout.fillHeight: true
+                            title: qsTr("SELECTED CURRENCY")
+                            symbol: backend.rates.length > win.selectedRate ? backend.rates[win.selectedRate].symbol + "/BRL" : "--"
+                            name: backend.rates.length > win.selectedRate ? backend.rates[win.selectedRate].name : qsTr("No data")
+                            valueLabel: qsTr("BUYING RATE")
+                            value: backend.rates.length > win.selectedRate ? "R$ " + backend.rates[win.selectedRate].bid.toLocaleString(Qt.locale(), "f", 4) : "--"
+                            change: backend.rates.length > win.selectedRate ? backend.rates[win.selectedRate].change : 0
+                            extraLabel: qsTr("SELLING RATE")
+                            extraValue: backend.rates.length > win.selectedRate ? "R$ " + backend.rates[win.selectedRate].ask.toLocaleString(Qt.locale(), "f", 4) : "--"
+                            sourceText: qsTr("Data from AwesomeAPI")
+                        }
+                    }
+                }
 
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 22
-                            spacing: 10
-                            Label { text: qsTr("SELECTED ASSET"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
-                            Label {
-                                text: backend.coins.length > win.selectedIndex ? backend.coins[win.selectedIndex].symbol : "--"
-                                color: theme.accent
-                                font.family: "monospace"
-                                font.bold: true
-                                font.pixelSize: 34
+                Item {
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 20
+                        spacing: 18
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            color: theme.colors.lighter_background || theme.background
+                            radius: Math.min(6, theme.radius)
+                            border.color: theme.colors.selection || theme.foreground
+                            border.width: 1
+                            ColumnLayout {
+                                anchors.fill: parent
+                                anchors.margins: 24
+                                spacing: 14
+                                Label { text: qsTr("GOLD TODAY"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 12 }
+                                Label { text: qsTr("XAU / BRL"); color: theme.accent; font.family: "monospace"; font.bold: true; font.pixelSize: 38 }
+                                Label { text: qsTr("Gold per troy ounce"); color: theme.foreground; font.family: "monospace" }
+                                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
+                                Label { text: qsTr("BUYING RATE"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+                                Label {
+                                    text: backend.gold.bid !== undefined ? "R$ " + backend.gold.bid.toLocaleString(Qt.locale(), "f", 2) : "--"
+                                    color: theme.foreground
+                                    font.family: "monospace"
+                                    font.pixelSize: 30
+                                }
+                                Label { text: qsTr("SELLING RATE"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+                                Label {
+                                    text: backend.gold.ask !== undefined ? "R$ " + backend.gold.ask.toLocaleString(Qt.locale(), "f", 2) : "--"
+                                    color: theme.foreground
+                                    font.family: "monospace"
+                                    font.pixelSize: 22
+                                }
+                                Item { Layout.fillHeight: true }
+                                Label {
+                                    text: backend.gold.time !== undefined ? qsTr("Quote updated %1").arg(backend.gold.time) : qsTr("Waiting for gold quote...")
+                                    color: theme.colors.muted || theme.foreground
+                                    font.family: "monospace"
+                                    font.pixelSize: 11
+                                    wrapMode: Text.Wrap
+                                }
                             }
-                            Label {
-                                text: backend.coins.length > win.selectedIndex ? backend.coins[win.selectedIndex].name : qsTr("No data")
-                                color: theme.foreground
-                                font.family: "monospace"
-                            }
-                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
-                            Label { text: qsTr("CURRENT PRICE"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
-                            Label {
-                                text: backend.coins.length > win.selectedIndex ? "R$ " + backend.coins[win.selectedIndex].price.toLocaleString(Qt.locale(), "f", 2) : "--"
-                                color: theme.foreground
-                                font.family: "monospace"
-                                font.pixelSize: 24
-                            }
-                            Label { text: qsTr("24H CHANGE"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
-                            Label {
-                                text: backend.coins.length > win.selectedIndex ? (backend.coins[win.selectedIndex].change >= 0 ? "+" : "") + backend.coins[win.selectedIndex].change.toLocaleString(Qt.locale(), "f", 2) + "%" : "--"
-                                color: backend.coins.length > win.selectedIndex && backend.coins[win.selectedIndex].change >= 0 ? "#65d48a" : "#ff6b7a"
-                                font.family: "monospace"
-                                font.pixelSize: 20
-                            }
-                            Item { Layout.fillHeight: true }
-                            Label {
-                                Layout.fillWidth: true
-                                text: backend.error.length > 0 ? backend.error : qsTr("Data from CoinGecko")
-                                color: theme.colors.muted || theme.foreground
-                                font.family: "monospace"
-                                font.pixelSize: 11
-                                wrapMode: Text.Wrap
-                            }
-                            Label {
-                                text: backend.lastUpdated.length > 0 ? qsTr("Updated %1").arg(backend.lastUpdated.slice(11, 19)) : qsTr("Not updated yet")
-                                color: theme.colors.muted || theme.foreground
-                                font.family: "monospace"
-                                font.pixelSize: 11
-                            }
+                        }
+                        DetailCard {
+                            Layout.preferredWidth: 290
+                            Layout.fillHeight: true
+                            title: qsTr("GOLD PERFORMANCE")
+                            symbol: "XAU"
+                            name: qsTr("Gold")
+                            valueLabel: qsTr("24H CHANGE")
+                            value: backend.gold.change !== undefined ? (backend.gold.change >= 0 ? "+" : "") + backend.gold.change.toLocaleString(Qt.locale(), "f", 2) + "%" : "--"
+                            change: backend.gold.change || 0
+                            extraLabel: qsTr("DAY RANGE")
+                            extraValue: backend.gold.low !== undefined ? "R$ " + backend.gold.low.toLocaleString(Qt.locale(), "f", 2) + " — R$ " + backend.gold.high.toLocaleString(Qt.locale(), "f", 2) : "--"
+                            sourceText: qsTr("Data from AwesomeAPI")
                         }
                     }
                 }
@@ -248,7 +263,7 @@ ApplicationWindow {
                 Label {
                     anchors.fill: parent
                     anchors.leftMargin: 20
-                    text: qsTr("R refresh   1–8 select asset   ? shortcuts   Q quit")
+                    text: qsTr("C crypto   D exchange   O gold   R refresh   1–8 select   ? shortcuts   Q quit")
                     color: theme.colors.muted || theme.foreground
                     verticalAlignment: Text.AlignVCenter
                     font.family: "monospace"
@@ -275,10 +290,132 @@ ApplicationWindow {
             LayoutMirroring.childrenInherit: true
             spacing: 10
             Label { text: qsTr("SHORTCUTS"); color: theme.accent; font.family: "monospace"; font.bold: true }
+            Label { text: qsTr("C   Crypto tab"); font.family: "monospace" }
+            Label { text: qsTr("D   Exchange tab"); font.family: "monospace" }
+            Label { text: qsTr("O   Gold tab"); font.family: "monospace" }
             Label { text: qsTr("R   Refresh prices"); font.family: "monospace" }
-            Label { text: qsTr("1–8 Select an asset"); font.family: "monospace" }
+            Label { text: qsTr("1–8 Select an item"); font.family: "monospace" }
             Label { text: qsTr("?   Show or hide shortcuts"); font.family: "monospace" }
             Label { text: qsTr("Q   Quit"); font.family: "monospace" }
+        }
+    }
+
+    component MarketList: Rectangle {
+        property string title
+        property var listModel
+        property int selectedIndex: 0
+        property string priceKey: "price"
+        property int priceDecimals: 2
+        property string pricePrefix: ""
+        color: theme.colors.lighter_background || theme.background
+        radius: Math.min(6, theme.radius)
+        border.color: theme.colors.selection || theme.foreground
+        border.width: 1
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 0
+            Label { text: title; Layout.preferredHeight: 32; color: theme.accent; font.family: "monospace"; font.bold: true }
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 30
+                Label { text: "#"; Layout.preferredWidth: 30; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { text: qsTr("ASSET"); Layout.fillWidth: true; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { text: qsTr("VALUE (BRL)"); Layout.preferredWidth: 150; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { text: qsTr("24H"); Layout.preferredWidth: 88; horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+            }
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
+            ListView {
+                id: valuesList
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                model: listModel
+                spacing: 3
+                delegate: Rectangle {
+                    required property int index
+                    required property var modelData
+                    width: valuesList.width
+                    height: 48
+                    radius: Math.min(4, theme.radius)
+                    color: index === selectedIndex ? theme.colors.selection || theme.accent : "transparent"
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        Label { text: String(index + 1).padStart(2, "0"); Layout.preferredWidth: 30; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+                            Label { text: modelData.symbol; color: index === selectedIndex ? theme.accent : theme.foreground; font.family: "monospace"; font.bold: true }
+                            Label { text: modelData.name; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+                        }
+                        Label {
+                            text: pricePrefix + modelData[priceKey].toLocaleString(Qt.locale(), "f", priceDecimals)
+                            Layout.preferredWidth: 150
+                            horizontalAlignment: Text.AlignRight
+                            color: theme.foreground
+                            font.family: "monospace"
+                        }
+                        Label {
+                            text: (modelData.change >= 0 ? "+" : "") + modelData.change.toLocaleString(Qt.locale(), "f", 2) + "%"
+                            Layout.preferredWidth: 88
+                            horizontalAlignment: Text.AlignRight
+                            color: modelData.change >= 0 ? "#65d48a" : "#ff6b7a"
+                            font.family: "monospace"
+                        }
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: selectedIndex = index }
+                }
+            }
+            Label {
+                visible: listModel.length === 0 && !backend.loading
+                Layout.alignment: Qt.AlignHCenter
+                text: backend.error.length > 0 ? backend.error : qsTr("Waiting for market data...")
+                color: "#ff6b7a"
+                font.family: "monospace"
+            }
+        }
+    }
+
+    component DetailCard: Rectangle {
+        property string title
+        property string symbol
+        property string name
+        property string valueLabel
+        property string value
+        property real change: 0
+        property string extraLabel: ""
+        property string extraValue: ""
+        property string sourceText
+        property bool showError: false
+
+        color: theme.colors.lighter_background || theme.background
+        radius: Math.min(6, theme.radius)
+        border.color: theme.colors.selection || theme.foreground
+        border.width: 1
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 22
+            spacing: 10
+            Label { text: title; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+            Label { text: symbol; color: theme.accent; font.family: "monospace"; font.bold: true; font.pixelSize: 32 }
+            Label { text: name; color: theme.foreground; font.family: "monospace"; wrapMode: Text.Wrap }
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
+            Label { text: valueLabel; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+            Label {
+                text: value
+                color: valueLabel === qsTr("24H CHANGE") ? (change >= 0 ? "#65d48a" : "#ff6b7a") : theme.foreground
+                font.family: "monospace"
+                font.pixelSize: 22
+                wrapMode: Text.Wrap
+            }
+            Label { visible: extraLabel.length > 0; text: extraLabel; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
+            Label { visible: extraValue.length > 0; text: extraValue; color: theme.foreground; font.family: "monospace"; wrapMode: Text.Wrap }
+            Item { Layout.fillHeight: true }
+            Label { Layout.fillWidth: true; text: showError && backend.error.length > 0 ? backend.error : sourceText; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11; wrapMode: Text.Wrap }
+            Label { text: backend.lastUpdated.length > 0 ? qsTr("Updated %1").arg(backend.lastUpdated.slice(11, 19)) : qsTr("Not updated yet"); color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
         }
     }
 }

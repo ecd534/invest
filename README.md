@@ -2,16 +2,19 @@
 
 ![Cripto market monitor](screenshot.png)
 
-Terminal-style Omarchy desktop app for monitoring live cryptocurrency prices
-in Brazilian Real (BRL). Data comes from CoinGecko and can be refreshed with
-the button or the keyboard.
+Terminal-style Omarchy desktop app for monitoring live market data in Brazilian
+Real (BRL). It includes cryptocurrency prices from CoinGecko, major exchange
+rates from AwesomeAPI, and the daily gold quote (`XAU/BRL`).
 
 ## Shortcuts
 
 | Key | Action |
 | --- | --- |
+| `C` | Crypto tab |
+| `D` | Exchange tab |
+| `O` | Gold tab |
 | `R` | Refresh prices |
-| `1`–`8` | Select an asset |
+| `1`–`8` | Select an item in the current tab |
 | `?` | Show or hide shortcuts |
 | `Q` | Quit |
 
