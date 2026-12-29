@@ -14,6 +14,8 @@
   "ASSET": "ASSET",
   "VALUE (BRL)": "VALUE (BRL)",
   "24H": "24H",
+  "1M": "1M",
+  "6M": "6M",
   "Waiting for market data...": "Waiting for market data...",
   "SELECTED CRYPTO": "SELECTED CRYPTO",
   "SELECTED CURRENCY": "SELECTED CURRENCY",
@@ -44,7 +46,6 @@
   "?   Show or hide shortcuts": "?   Show or hide shortcuts",
   "Q   Quit": "Q   Quit",
   "The price service returned invalid data.": "The price service returned invalid data.",
-  "No prices were returned.": "No prices were returned.",
   "The exchange service returned invalid data.": "The exchange service returned invalid data.",
   "No exchange rates were returned.": "No exchange rates were returned.",
   "The gold service returned invalid data.": "The gold service returned invalid data."

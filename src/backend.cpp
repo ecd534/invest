@@ -1,6 +1,7 @@
 #include "backend.h"
 
 #include <QDateTime>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkReply>
@@ -26,6 +27,7 @@ const QStringList names{"Bitcoin", "Ethereum", "Solana", "BNB", "XRP", "Cardano"
 const QStringList rateCodes{"USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD"};
 const QStringList rateNames{"Dólar Americano", "Euro", "Libra Esterlina", "Iene Japonês",
                             "Franco Suíço", "Dólar Canadense", "Dólar Australiano"};
+
 }
 
 Backend::Backend(QObject *parent) : QObject(parent) {
@@ -46,30 +48,43 @@ void Backend::refresh() {
     m_error.clear();
     emit errorChanged();
     m_pendingReplies = 3;
+    QVariantMap emptyCoin;
+    emptyCoin["symbol"] = "--";
+    emptyCoin["name"] = tr("Waiting for market data...");
+    emptyCoin["price"] = 0.0;
+    emptyCoin["change"] = 0.0;
+    emptyCoin["change30d"] = 0.0;
+    emptyCoin["change180d"] = 0.0;
+    m_coins = QVariantList(coinIds.size(), emptyCoin);
+    emit coinsChanged();
 
-    QUrl cryptoUrl(QStringLiteral("https://api.coingecko.com/api/v3/simple/price"));
-    QUrlQuery query;
-    query.addQueryItem("ids", coinIds.join(','));
-    query.addQueryItem("vs_currencies", "brl");
-    query.addQueryItem("include_24hr_change", "true");
-    cryptoUrl.setQuery(query);
+    QUrl cryptoUrl(QStringLiteral("https://api.coingecko.com/api/v3/coins/markets"));
+    QUrlQuery cryptoQuery;
+    cryptoQuery.addQueryItem("vs_currency", "brl");
+    cryptoQuery.addQueryItem("ids", coinIds.join(','));
+    cryptoQuery.addQueryItem("order", "market_cap_desc");
+    cryptoQuery.addQueryItem("per_page", QString::number(coinIds.size()));
+    cryptoQuery.addQueryItem("page", "1");
+    cryptoQuery.addQueryItem("sparkline", "false");
+    cryptoQuery.addQueryItem("price_change_percentage", "24h,30d,200d");
+    cryptoUrl.setQuery(cryptoQuery);
 
-    QNetworkRequest request(cryptoUrl);
-    request.setHeader(QNetworkRequest::UserAgentHeader, "invest/0.1");
-    auto *reply = m_network.get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply] {
-        const auto guard = qScopeGuard([reply] { reply->deleteLater(); });
-        if (reply->error() != QNetworkReply::NoError) {
+    QNetworkRequest cryptoRequest(cryptoUrl);
+    cryptoRequest.setHeader(QNetworkRequest::UserAgentHeader, "invest/0.1");
+    auto *cryptoReply = m_network.get(cryptoRequest);
+    connect(cryptoReply, &QNetworkReply::finished, this, [this, cryptoReply] {
+        const auto guard = qScopeGuard([cryptoReply] { cryptoReply->deleteLater(); });
+        if (cryptoReply->error() != QNetworkReply::NoError) {
             if (m_error.isEmpty())
-                m_error = reply->errorString();
+                m_error = cryptoReply->errorString();
             emit errorChanged();
             finishReply();
             return;
         }
 
         QJsonParseError parseError;
-        const QJsonDocument document = QJsonDocument::fromJson(reply->readAll(), &parseError);
-        if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        const QJsonArray prices = QJsonDocument::fromJson(cryptoReply->readAll(), &parseError).array();
+        if (parseError.error != QJsonParseError::NoError || prices.isEmpty()) {
             if (m_error.isEmpty())
                 m_error = tr("The price service returned invalid data.");
             emit errorChanged();
@@ -77,30 +92,24 @@ void Backend::refresh() {
             return;
         }
 
-        QVariantList values;
-        const QJsonObject prices = document.object();
-        for (int i = 0; i < coinIds.size(); ++i) {
-            const QJsonObject coin = prices.value(coinIds.at(i)).toObject();
-            if (coin.isEmpty())
+        for (const QJsonValue &item : prices) {
+            const QJsonObject coin = item.toObject();
+            const int index = coinIds.indexOf(coin.value("id").toString());
+            if (index < 0)
                 continue;
             QVariantMap value;
-            value["id"] = coinIds.at(i);
-            value["symbol"] = symbols.at(i);
-            value["name"] = names.at(i);
-            value["price"] = coin.value("brl").toDouble();
-            value["change"] = coin.value("brl_24h_change").toDouble();
-            values.append(value);
+            value["id"] = coin.value("id").toString();
+            value["symbol"] = symbols.at(index);
+            value["name"] = names.at(index);
+            value["price"] = jsonNumber(coin.value("current_price"));
+            value["change"] = jsonNumber(coin.value("price_change_percentage_24h_in_currency"));
+            value["change30d"] = jsonNumber(coin.value("price_change_percentage_30d_in_currency"));
+            // CoinGecko's long market interval is 200 days, the closest
+            // supported interval to the requested six-month view.
+            value["change180d"] = jsonNumber(coin.value("price_change_percentage_200d_in_currency"));
+            m_coins[index] = value;
         }
-        if (values.isEmpty()) {
-            if (m_error.isEmpty())
-                m_error = tr("No prices were returned.");
-            emit errorChanged();
-        } else {
-            m_coins = values;
-            emit coinsChanged();
-            m_lastUpdated = QDateTime::currentDateTime().toString(Qt::ISODate);
-            emit lastUpdatedChanged();
-        }
+        emit coinsChanged();
         finishReply();
     });
 

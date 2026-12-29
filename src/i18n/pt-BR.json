@@ -14,6 +14,8 @@
   "ASSET": "ATIVO",
   "VALUE (BRL)": "VALOR (BRL)",
   "24H": "24H",
+  "1M": "1M",
+  "6M": "6M",
   "Waiting for market data...": "Aguardando dados do mercado...",
   "SELECTED CRYPTO": "CRIPTO SELECIONADA",
   "SELECTED CURRENCY": "MOEDA SELECIONADA",
@@ -44,7 +46,6 @@
   "?   Show or hide shortcuts": "?   Mostrar ou ocultar atalhos",
   "Q   Quit": "Q   Sair",
   "The price service returned invalid data.": "O serviço de preços retornou dados inválidos.",
-  "No prices were returned.": "Nenhum preço foi retornado.",
   "The exchange service returned invalid data.": "O serviço de câmbio retornou dados inválidos.",
   "No exchange rates were returned.": "Nenhuma cotação de câmbio foi retornada.",
   "The gold service returned invalid data.": "O serviço do ouro retornou dados inválidos."

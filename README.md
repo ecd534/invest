@@ -3,8 +3,10 @@
 ![Invest market monitor](screenshot.png)
 
 Terminal-style Omarchy desktop app named Invest for monitoring live market data in Brazilian
-Real (BRL). It includes cryptocurrency prices from CoinGecko, major exchange
-rates from AwesomeAPI, and the daily gold quote (`XAU/BRL`).
+Real (BRL). It includes cryptocurrency prices from CoinGecko, with 24-hour,
+1-month and long-term variation columns, major exchange rates from AwesomeAPI,
+and the daily gold quote (`XAU/BRL`). The long-term crypto column uses
+CoinGecko's 200-day interval, the closest supported interval to six months.
 
 ## Shortcuts
 

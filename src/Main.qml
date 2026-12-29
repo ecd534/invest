@@ -147,6 +147,7 @@ ApplicationWindow {
                             listModel: backend.coins
                             selectedIndex: win.selectedCoin
                             onSelectedIndexChanged: win.selectedCoin = selectedIndex
+                            showLongChanges: true
                         }
                         DetailCard {
                             Layout.preferredWidth: 290
@@ -307,6 +308,9 @@ ApplicationWindow {
         property string priceKey: "price"
         property int priceDecimals: 2
         property string pricePrefix: ""
+        property bool showLongChanges: false
+        readonly property int valueWidth: showLongChanges ? 130 : 150
+        readonly property int changeWidth: showLongChanges ? 76 : 88
         color: theme.colors.lighter_background || theme.background
         radius: Math.min(6, theme.radius)
         border.color: theme.colors.selection || theme.foreground
@@ -322,8 +326,10 @@ ApplicationWindow {
                 Layout.preferredHeight: 30
                 Label { anchors.left: parent.left; width: 30; text: "#"; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
                 Label { anchors.left: parent.left; anchors.leftMargin: 30; anchors.right: valueHeader.left; text: qsTr("ASSET"); color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { id: valueHeader; anchors.right: changeHeader.left; width: 150; text: qsTr("VALUE (BRL)"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { id: changeHeader; anchors.right: parent.right; width: 88; text: qsTr("24H"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: valueHeader; anchors.right: dayHeader.left; width: valueWidth; text: qsTr("VALUE (BRL)"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: dayHeader; anchors.right: monthHeader.left; width: changeWidth; text: qsTr("24H"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: monthHeader; anchors.right: sixMonthHeader.left; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("1M"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: sixMonthHeader; anchors.right: parent.right; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("6M"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
             }
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
             ListView {
@@ -355,20 +361,40 @@ ApplicationWindow {
                         }
                         Label {
                             id: valueColumn
-                            anchors.right: changeColumn.left
-                            width: 150
+                            anchors.right: dayColumn.left
+                            width: valueWidth
                             text: pricePrefix + modelData[priceKey].toLocaleString(Qt.locale(), "f", priceDecimals)
                             horizontalAlignment: Text.AlignRight
                             color: theme.foreground
                             font.family: "monospace"
                         }
                         Label {
-                            id: changeColumn
-                            anchors.right: parent.right
-                            width: 88
+                            id: dayColumn
+                            anchors.right: monthColumn.left
+                            width: changeWidth
                             text: (modelData.change >= 0 ? "+" : "") + modelData.change.toLocaleString(Qt.locale(), "f", 2) + "%"
                             horizontalAlignment: Text.AlignRight
                             color: modelData.change >= 0 ? "#65d48a" : "#ff6b7a"
+                            font.family: "monospace"
+                        }
+                        Label {
+                            id: monthColumn
+                            anchors.right: sixMonthColumn.left
+                            width: showLongChanges ? changeWidth : 0
+                            visible: showLongChanges
+                            text: showLongChanges ? (modelData.change30d >= 0 ? "+" : "") + modelData.change30d.toLocaleString(Qt.locale(), "f", 2) + "%" : ""
+                            horizontalAlignment: Text.AlignRight
+                            color: modelData.change30d >= 0 ? "#65d48a" : "#ff6b7a"
+                            font.family: "monospace"
+                        }
+                        Label {
+                            id: sixMonthColumn
+                            anchors.right: parent.right
+                            width: showLongChanges ? changeWidth : 0
+                            visible: showLongChanges
+                            text: showLongChanges ? (modelData.change180d >= 0 ? "+" : "") + modelData.change180d.toLocaleString(Qt.locale(), "f", 2) + "%" : ""
+                            horizontalAlignment: Text.AlignRight
+                            color: modelData.change180d >= 0 ? "#65d48a" : "#ff6b7a"
                             font.family: "monospace"
                         }
                     }
