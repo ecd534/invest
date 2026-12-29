@@ -277,7 +277,7 @@
       <button class="row${selected ? " selected" : ""}" type="button" ${attribute}="${index}" aria-pressed="${selected}" style="--changes:${changes.length}">
         <span class="muted">${pad(index + 1)}</span>
         <span class="asset">
-          <span class="symbol">${esc(asset)}</span>
+          <span class="asset-symbol">${esc(asset)}</span>
           <span class="muted small">${esc(name)}</span>
         </span>
         <span class="num">${esc(value)}</span>

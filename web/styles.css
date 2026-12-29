@@ -277,8 +277,10 @@ main {
   background: var(--line);
 }
 
-.row.selected .symbol {
-  color: var(--accent);
+.asset-symbol {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .row .num {
