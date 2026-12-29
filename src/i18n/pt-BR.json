@@ -16,6 +16,7 @@
   "24H": "24H",
   "1M": "1M",
   "6M": "6M",
+  "1Y": "1A",
   "Waiting for market data...": "Aguardando dados do mercado...",
   "SELECTED CRYPTO": "CRIPTO SELECIONADA",
   "SELECTED CURRENCY": "MOEDA SELECIONADA",
@@ -24,6 +25,7 @@
   "BUYING RATE": "COTAÇÃO DE COMPRA",
   "SELLING RATE": "COTAÇÃO DE VENDA",
   "24H CHANGE": "VARIAÇÃO 24H",
+  "LAST 12 MONTHS": "ÚLTIMOS 12 MESES",
   "DAY RANGE": "FAIXA DO DIA",
   "Data from CoinGecko": "Dados da CoinGecko",
   "Data from AwesomeAPI": "Dados da AwesomeAPI",
@@ -46,6 +48,7 @@
   "?   Show or hide shortcuts": "?   Mostrar ou ocultar atalhos",
   "Q   Quit": "Q   Sair",
   "The price service returned invalid data.": "O serviço de preços retornou dados inválidos.",
+  "The trend service returned invalid data.": "O serviço de tendência retornou dados inválidos.",
   "The exchange service returned invalid data.": "O serviço de câmbio retornou dados inválidos.",
   "No exchange rates were returned.": "Nenhuma cotação de câmbio foi retornada.",
   "The gold service returned invalid data.": "O serviço do ouro retornou dados inválidos."

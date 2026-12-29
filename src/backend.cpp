@@ -55,6 +55,7 @@ void Backend::refresh() {
     emptyCoin["change"] = 0.0;
     emptyCoin["change30d"] = 0.0;
     emptyCoin["change180d"] = 0.0;
+    emptyCoin["change365d"] = 0.0;
     m_coins = QVariantList(coinIds.size(), emptyCoin);
     emit coinsChanged();
 
@@ -66,7 +67,7 @@ void Backend::refresh() {
     cryptoQuery.addQueryItem("per_page", QString::number(coinIds.size()));
     cryptoQuery.addQueryItem("page", "1");
     cryptoQuery.addQueryItem("sparkline", "false");
-    cryptoQuery.addQueryItem("price_change_percentage", "24h,30d,200d");
+    cryptoQuery.addQueryItem("price_change_percentage", "24h,30d,200d,1y");
     cryptoUrl.setQuery(cryptoQuery);
 
     QNetworkRequest cryptoRequest(cryptoUrl);
@@ -107,6 +108,7 @@ void Backend::refresh() {
             // CoinGecko's long market interval is 200 days, the closest
             // supported interval to the requested six-month view.
             value["change180d"] = jsonNumber(coin.value("price_change_percentage_200d_in_currency"));
+            value["change365d"] = jsonNumber(coin.value("price_change_percentage_1y_in_currency"));
             m_coins[index] = value;
         }
         emit coinsChanged();
@@ -195,6 +197,75 @@ void Backend::refresh() {
         m_gold = value;
         emit goldChanged();
         finishReply();
+    });
+}
+
+void Backend::loadTrend(const QString &coinId) {
+    if (coinId.isEmpty())
+        return;
+
+    const quint64 requestId = ++m_trendRequestId;
+    m_trend.clear();
+    emit trendChanged();
+
+    QUrl url(QStringLiteral("https://api.coingecko.com/api/v3/coins/") + coinId + "/market_chart");
+    QUrlQuery query;
+    query.addQueryItem("vs_currency", "brl");
+    query.addQueryItem("days", "365");
+    query.addQueryItem("interval", "daily");
+    url.setQuery(query);
+
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::UserAgentHeader, "invest/0.1");
+    auto *reply = m_network.get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply, requestId] {
+        const auto guard = qScopeGuard([reply] { reply->deleteLater(); });
+        if (requestId != m_trendRequestId)
+            return;
+        if (reply->error() != QNetworkReply::NoError) {
+            if (m_error.isEmpty())
+                m_error = reply->errorString();
+            emit errorChanged();
+            return;
+        }
+
+        QJsonParseError parseError;
+        const QJsonObject data = QJsonDocument::fromJson(reply->readAll(), &parseError).object();
+        const QJsonArray prices = data.value("prices").toArray();
+        if (parseError.error != QJsonParseError::NoError || prices.isEmpty()) {
+            if (m_error.isEmpty())
+                m_error = tr("The trend service returned invalid data.");
+            emit errorChanged();
+            return;
+        }
+
+        const QDateTime updated = QDateTime::currentDateTime();
+        QVariantList points;
+        for (int month = 12; month >= 0; --month) {
+            const QDateTime target = updated.addDays(-30 * month);
+            int closest = 0;
+            qint64 closestDistance = std::numeric_limits<qint64>::max();
+            for (int i = 0; i < prices.size(); ++i) {
+                const QJsonArray point = prices.at(i).toArray();
+                if (point.size() < 2)
+                    continue;
+                const qint64 timestamp = static_cast<qint64>(point.at(0).toDouble());
+                const qint64 distance = qAbs(QDateTime::fromMSecsSinceEpoch(timestamp).msecsTo(target));
+                if (distance < closestDistance) {
+                    closest = i;
+                    closestDistance = distance;
+                }
+            }
+            const QJsonArray point = prices.at(closest).toArray();
+            const QDateTime pointDate = QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(point.at(0).toDouble()));
+            QVariantMap value;
+            value["label"] = pointDate.toString("MM/yy");
+            value["date"] = pointDate.toString(Qt::ISODate);
+            value["price"] = point.at(1).toDouble();
+            points.append(value);
+        }
+        m_trend = points;
+        emit trendChanged();
     });
 }
 

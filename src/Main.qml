@@ -22,6 +22,18 @@ ApplicationWindow {
     property int selectedCoin: 0
     property int selectedRate: 0
 
+    onSelectedCoinChanged: {
+        if (backend.coins.length > selectedCoin && backend.coins[selectedCoin].id)
+            backend.loadTrend(backend.coins[selectedCoin].id)
+    }
+    Connections {
+        target: backend
+        function onCoinsChanged() {
+            if (backend.coins.length > win.selectedCoin && backend.coins[win.selectedCoin].id)
+                backend.loadTrend(backend.coins[win.selectedCoin].id)
+        }
+    }
+
     Shortcut { sequence: "R"; onActivated: backend.refresh() }
     Shortcut { sequence: "C"; onActivated: win.currentTab = 0 }
     Shortcut { sequence: "D"; onActivated: win.currentTab = 1 }
@@ -160,6 +172,8 @@ ApplicationWindow {
                             change: backend.coins.length > win.selectedCoin ? backend.coins[win.selectedCoin].change : 0
                             sourceText: qsTr("Data from CoinGecko")
                             showError: true
+                            showTrend: true
+                            trend: backend.trend
                         }
                     }
                 }
@@ -310,7 +324,7 @@ ApplicationWindow {
         property string pricePrefix: ""
         property bool showLongChanges: false
         readonly property int valueWidth: showLongChanges ? 130 : 150
-        readonly property int changeWidth: showLongChanges ? 76 : 88
+        readonly property int changeWidth: showLongChanges ? 68 : 88
         color: theme.colors.lighter_background || theme.background
         radius: Math.min(6, theme.radius)
         border.color: theme.colors.selection || theme.foreground
@@ -329,7 +343,8 @@ ApplicationWindow {
                 Label { id: valueHeader; anchors.right: dayHeader.left; width: valueWidth; text: qsTr("VALUE (BRL)"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
                 Label { id: dayHeader; anchors.right: monthHeader.left; width: changeWidth; text: qsTr("24H"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
                 Label { id: monthHeader; anchors.right: sixMonthHeader.left; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("1M"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
-                Label { id: sixMonthHeader; anchors.right: parent.right; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("6M"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: sixMonthHeader; anchors.right: yearHeader.left; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("6M"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
+                Label { id: yearHeader; anchors.right: parent.right; width: showLongChanges ? changeWidth : 0; visible: showLongChanges; text: qsTr("1Y"); horizontalAlignment: Text.AlignRight; color: theme.colors.muted || theme.foreground; font.family: "monospace" }
             }
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: theme.colors.selection || theme.foreground }
             ListView {
@@ -389,12 +404,22 @@ ApplicationWindow {
                         }
                         Label {
                             id: sixMonthColumn
-                            anchors.right: parent.right
+                            anchors.right: yearColumn.left
                             width: showLongChanges ? changeWidth : 0
                             visible: showLongChanges
                             text: showLongChanges ? (modelData.change180d >= 0 ? "+" : "") + modelData.change180d.toLocaleString(Qt.locale(), "f", 2) + "%" : ""
                             horizontalAlignment: Text.AlignRight
                             color: modelData.change180d >= 0 ? "#65d48a" : "#ff6b7a"
+                            font.family: "monospace"
+                        }
+                        Label {
+                            id: yearColumn
+                            anchors.right: parent.right
+                            width: showLongChanges ? changeWidth : 0
+                            visible: showLongChanges
+                            text: showLongChanges ? (modelData.change365d >= 0 ? "+" : "") + modelData.change365d.toLocaleString(Qt.locale(), "f", 2) + "%" : ""
+                            horizontalAlignment: Text.AlignRight
+                            color: modelData.change365d >= 0 ? "#65d48a" : "#ff6b7a"
                             font.family: "monospace"
                         }
                     }
@@ -422,6 +447,8 @@ ApplicationWindow {
         property string extraValue: ""
         property string sourceText
         property bool showError: false
+        property bool showTrend: false
+        property var trend: []
 
         color: theme.colors.lighter_background || theme.background
         radius: Math.min(6, theme.radius)
@@ -442,6 +469,74 @@ ApplicationWindow {
                 font.family: "monospace"
                 font.pixelSize: 22
                 wrapMode: Text.Wrap
+            }
+            Label {
+                visible: showTrend
+                text: qsTr("LAST 12 MONTHS")
+                color: theme.colors.muted || theme.foreground
+                font.family: "monospace"
+                font.pixelSize: 11
+            }
+            Canvas {
+                id: trendCanvas
+                visible: showTrend
+                Layout.fillWidth: true
+                Layout.preferredHeight: 118
+                property var points: trend
+                onPointsChanged: requestPaint()
+                onPaint: {
+                    var context = getContext("2d")
+                    context.clearRect(0, 0, width, height)
+                    if (!points || points.length < 2)
+                        return
+                    let min = points[0].price
+                    let max = min
+                    for (let i = 1; i < points.length; ++i) {
+                        min = Math.min(min, points[i].price)
+                        max = Math.max(max, points[i].price)
+                    }
+                    var range = max - min || 1
+                    context.strokeStyle = theme.colors.selection || theme.foreground
+                    context.lineWidth = 1
+                    for (let grid = 1; grid < 4; ++grid) {
+                        const gy = grid * height / 4
+                        context.beginPath()
+                        context.moveTo(0, gy)
+                        context.lineTo(width, gy)
+                        context.stroke()
+                    }
+                    context.strokeStyle = theme.accent
+                    context.lineWidth = 2
+                    context.beginPath()
+                    for (let point = 0; point < points.length; ++point) {
+                        const x = point * width / (points.length - 1)
+                        const y = height - ((points[point].price - min) / range) * (height - 8) - 4
+                        if (point === 0)
+                            context.moveTo(x, y)
+                        else
+                            context.lineTo(x, y)
+                    }
+                    context.stroke()
+                }
+            }
+            RowLayout {
+                visible: showTrend && trend.length > 0
+                Layout.fillWidth: true
+                spacing: 0
+                Repeater {
+                    model: trend
+                    delegate: Label {
+                        required property var modelData
+                        required property int index
+                        Layout.fillWidth: true
+                        visible: index % 3 === 0 || index === trend.length - 1
+                        text: modelData.label
+                        color: theme.colors.muted || theme.foreground
+                        font.family: "monospace"
+                        font.pixelSize: 8
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
             }
             Label { visible: extraLabel.length > 0; text: extraLabel; color: theme.colors.muted || theme.foreground; font.family: "monospace"; font.pixelSize: 11 }
             Label { visible: extraValue.length > 0; text: extraValue; color: theme.foreground; font.family: "monospace"; wrapMode: Text.Wrap }
