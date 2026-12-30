@@ -29,7 +29,7 @@ body {
   min-height: 100dvh;
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.45 var(--mono);
+  font: 15px/1.45 var(--mono);
 }
 
 button,
@@ -52,7 +52,7 @@ p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: 14px 20px;
   padding: 14px 20px;
 }
 
@@ -71,7 +71,7 @@ p {
 
 .sub {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .tabs {
@@ -82,11 +82,11 @@ p {
 
 .tab,
 .btn {
-  padding: 7px 12px;
+  padding: 7px 14px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   cursor: pointer;
 }
@@ -113,13 +113,13 @@ p {
 .actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   margin-left: auto;
 }
 
 .status {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .status.busy {
@@ -150,7 +150,7 @@ main {
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  gap: 10px;
+  gap: 11px;
 }
 
 .panel.detail {
@@ -164,13 +164,13 @@ main {
 
 .accent-text {
   color: var(--accent);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
 }
 
 .eyebrow {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .symbol {
@@ -192,7 +192,7 @@ main {
 }
 
 .value.small {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .value.up,
@@ -230,11 +230,11 @@ main {
 }
 
 .foot {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .small {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .table {
@@ -249,7 +249,7 @@ main {
 .row {
   display: grid;
   grid-template-columns: 26px minmax(96px, 1.4fr) minmax(96px, 1fr) repeat(var(--changes), minmax(58px, 1fr));
-  column-gap: 10px;
+  column-gap: 11px;
   align-items: center;
   width: 100%;
   min-width: calc(220px + var(--changes) * 58px);
@@ -269,7 +269,7 @@ main {
   min-height: 30px;
   background: var(--bg);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   cursor: default;
 }
 
@@ -279,7 +279,7 @@ main {
 
 .asset-symbol {
   color: var(--fg);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -294,7 +294,7 @@ main {
 }
 
 .empty {
-  padding: 12px 8px;
+  padding: 14px 8px;
   color: var(--down);
 }
 
@@ -311,14 +311,14 @@ main {
 .axis span {
   flex: 1;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
 }
 
 .hint {
   padding: 8px 20px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   white-space: pre-wrap;
 }
 
@@ -337,7 +337,7 @@ dialog::backdrop {
 .help {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .help-line {
@@ -352,7 +352,7 @@ dialog::backdrop {
 
 @media (max-width: 600px) {
   .topbar {
-    padding: 12px 14px;
+    padding: 14px 14px;
   }
 
   .sub {
